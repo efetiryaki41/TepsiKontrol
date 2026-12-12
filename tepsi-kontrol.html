@@ -1740,7 +1740,7 @@
       (function () {
         'use strict';
 
-        const GEMINI_DIRECT_MODEL = 'gemini-2.5-flash';
+        const GEMINI_DIRECT_MODEL = 'gemini-3.5-flash-lite';
         const HISTORY_KEY = 'tepsikontrol_history_v1';
         const PRESETS_KEY = 'tepsikontrol_presets_v1';
         const API_KEY_STORAGE = 'tepsikontrol_gemini_api_key';
@@ -2126,7 +2126,7 @@
           };
         }
 
-        // Direct browser call to Gemini REST API using user's API key
+        // Direct browser call to Gemini Interactions REST API using user's API key
         async function callGeminiDirect(apiKey, image, expectedText) {
           const startedAt = Date.now();
           const ruleText =
@@ -2134,7 +2134,7 @@
             'Tepsideki tüm bölmelerin/yuvaların dolu olup olmadığını kontrol et, boş yuva veya eksik parça varsa NOK say.';
 
           const promptText = [
-            'Sen deneyimli bir endüstriyel görsel kalite kontrol (QC) uzmanısın. Yüklenen tepsi fotoğrafını titizlikle incele.',
+            'Yüklenen endüstriyel tepsi / parça kiti fotoğrafını kalite kontrol kurallarına göre titizlikle incele.',
             'Kontrol Kuralı / Beklenen Parçalar: "' + ruleText + '"',
             '',
             'Görevin:',
@@ -2145,10 +2145,7 @@
             '5. Tüm açıklamaları net ve teknik Türkçe ile yaz.',
           ].join('\n');
 
-          const url =
-            'https://generativelanguage.googleapis.com/v1beta/models/' +
-            GEMINI_DIRECT_MODEL +
-            ':generateContent';
+          const url = 'https://generativelanguage.googleapis.com/v1/interactions';
 
           const response = await fetch(url, {
             method: 'POST',
@@ -2157,31 +2154,33 @@
               'x-goog-api-key': apiKey,
             },
             body: JSON.stringify({
-              contents: [
+              model: GEMINI_DIRECT_MODEL,
+              system_instruction:
+                'Sen deneyimli bir endüstriyel görsel kalite kontrol (QC) uzmanısın. Tepsi fotoğraflarını dikkatlice inceleyip yalnızca gerçekte gördüğün parçalara ve boş yuvalara dayanarak kesin OK veya NOK kararı verirsin. Asla varsayım yapma; gerçekten emin olduğun parçaları ve eksikleri Türkçe olarak raporla.',
+              input: [
                 {
-                  parts: [
-                    { text: promptText },
-                    {
-                      inline_data: {
-                        mime_type: image.mimeType,
-                        data: image.base64,
-                      },
-                    },
-                  ],
+                  type: 'image',
+                  mime_type: image.mimeType,
+                  data: image.base64,
+                },
+                {
+                  type: 'text',
+                  text: promptText,
                 },
               ],
-              generationConfig: {
-                response_mime_type: 'application/json',
-                temperature: 0.1,
-                response_schema: {
-                  type: 'OBJECT',
+              store: false,
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema: {
+                  type: 'object',
                   properties: {
-                    status: { type: 'STRING' },
-                    summary: { type: 'STRING' },
-                    missing_items: { type: 'ARRAY', items: { type: 'STRING' } },
-                    detected_items: { type: 'ARRAY', items: { type: 'STRING' } },
-                    filled_slots: { type: 'INTEGER', nullable: true },
-                    expected_slots: { type: 'INTEGER', nullable: true },
+                    status: { type: 'string', enum: ['OK', 'NOK'] },
+                    summary: { type: 'string' },
+                    missing_items: { type: 'array', items: { type: 'string' } },
+                    detected_items: { type: 'array', items: { type: 'string' } },
+                    filled_slots: { type: 'integer' },
+                    expected_slots: { type: 'integer' },
                   },
                   required: ['status', 'summary', 'missing_items', 'detected_items'],
                 },
@@ -2189,19 +2188,38 @@
             }),
           });
 
-          const data = await response.json();
+          const data = await response.json().catch(() => ({}));
           if (!response.ok || data.error) {
-            const msg = data && data.error && data.error.message ? data.error.message : 'Gemini API hatası (' + response.status + ')';
-            throw new Error(msg);
+            const errMsg =
+              (data && data.error && data.error.message) ||
+              (data && data.message) ||
+              (Array.isArray(data) && data[0] && data[0].error && data[0].error.message) ||
+              'Gemini API hatası (' + response.status + ')';
+            throw new Error(errMsg);
           }
 
-          const rawText =
-            data.candidates &&
-            data.candidates[0] &&
-            data.candidates[0].content &&
-            data.candidates[0].content.parts &&
-            data.candidates[0].content.parts[0] &&
-            data.candidates[0].content.parts[0].text;
+          let rawText = typeof data.output_text === 'string' ? data.output_text.trim() : '';
+          if (!rawText && Array.isArray(data.steps)) {
+            for (let i = data.steps.length - 1; i >= 0; i--) {
+              const step = data.steps[i];
+              if (step && step.type === 'model_output' && Array.isArray(step.content)) {
+                const textBlock = step.content.find((c) => c && c.type === 'text' && typeof c.text === 'string');
+                if (textBlock) {
+                  rawText = textBlock.text.trim();
+                  break;
+                }
+              }
+            }
+          }
+          if (!rawText && Array.isArray(data.outputs)) {
+            for (let i = data.outputs.length - 1; i >= 0; i--) {
+              const out = data.outputs[i];
+              if (out && out.type === 'text' && typeof out.text === 'string') {
+                rawText = out.text.trim();
+                break;
+              }
+            }
+          }
 
           if (!rawText) {
             throw new Error('Model boş yanıt döndürdü.');
