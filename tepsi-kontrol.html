@@ -1,0 +1,3020 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TepsiKontrol — Tepsi Eksik Parça Kontrol Sistemi (OK / NOK)</title>
+    <meta
+      name="description"
+      content="Endüstriyel tepsi fotoğraflarında eksik parça, boş yuva ve yerleşim kontrolü yapan tek dosyalık görsel kalite kontrol (OK / NOK) uygulaması."
+    />
+    <meta property="og:title" content="TepsiKontrol — Tepsi Eksik Parça Kontrol Sistemi (OK / NOK)" />
+    <meta
+      property="og:description"
+      content="Endüstriyel tepsi fotoğraflarında eksik parça, boş yuva ve yerleşim kontrolü yapan tek dosyalık görsel kalite kontrol (OK / NOK) uygulaması."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --surface: #ffffff;
+        --surface-muted: #f8fafc;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --ok-bg: #f0fdf4;
+        --ok-border: #86efac;
+        --ok-text: #166534;
+        --ok-strong: #15803d;
+        --nok-bg: #fef2f2;
+        --nok-border: #fca5a5;
+        --nok-text: #991b1b;
+        --nok-strong: #b91c1c;
+        --radius-xl: 12px;
+        --radius-lg: 8px;
+        --radius-md: 6px;
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-display);
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font-family: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Top Bar (Strict 3-Zone Contract) */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        height: 64px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        overflow-x: auto;
+      }
+
+      .nav-btn {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        height: 64px;
+        padding: 0 2px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms ease, border-color 150ms ease;
+      }
+
+      .nav-btn:hover {
+        color: var(--text);
+      }
+
+      .nav-btn.active {
+        color: var(--text);
+        font-weight: 600;
+        border-bottom-color: var(--accent);
+      }
+
+      .topbar-action {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: var(--radius-lg);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-dark {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      .btn-dark:hover:not(:disabled) {
+        background: #1e293b;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: #334155;
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+      }
+
+      .btn-danger-outline {
+        background: var(--surface);
+        color: #334155;
+        border-color: var(--border);
+      }
+
+      .btn-danger-outline:hover:not(:disabled) {
+        background: var(--nok-bg);
+        border-color: var(--nok-border);
+        color: var(--nok-strong);
+      }
+
+      .btn-danger {
+        background: #dc2626;
+        color: #ffffff;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: #b91c1c;
+      }
+
+      .btn-full {
+        width: 100%;
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+
+      .btn-icon {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+      }
+
+      /* Layout Container */
+      .container {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px 24px 48px;
+      }
+
+      .stack-lg {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      /* 2-Column Workbench Grid */
+      .workbench-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .panel-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .panel-subtitle {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .panel-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 20px;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Image Dropzone & Preview */
+      .dropzone {
+        flex: 1;
+        min-height: 360px;
+        border: 2px dashed var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--surface-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 36px 24px;
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .dropzone:hover,
+      .dropzone.dragging {
+        border-color: var(--accent);
+        background: #eff6ff;
+      }
+
+      .dropzone-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #334155;
+        margin-bottom: 16px;
+      }
+
+      .dropzone-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .dropzone-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+        max-width: 380px;
+        margin-top: 6px;
+      }
+
+      .dropzone-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .preview-wrapper {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 12px;
+      }
+
+      .preview-stage {
+        position: relative;
+        flex: 1;
+        min-height: 360px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: #0b1120;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .preview-stage img {
+        max-height: 460px;
+        width: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .preview-controls {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .overlay-btn {
+        border: 0;
+        border-radius: var(--radius-lg);
+        background: rgba(15, 23, 42, 0.82);
+        color: #ffffff;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .overlay-btn:hover {
+        background: rgba(15, 23, 42, 0.96);
+      }
+
+      .overlay-btn.danger:hover {
+        background: #dc2626;
+      }
+
+      .scanning-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.62);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .preview-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .meta-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .meta-filename {
+        font-family: var(--font-sans);
+        font-weight: 600;
+        color: #334155;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .text-link-btn {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+
+      .text-link-btn:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+      }
+
+      /* Sample Trays Strip */
+      .samples-strip {
+        border-top: 1px solid var(--border);
+        padding: 16px 24px;
+      }
+
+      .samples-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .samples-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .samples-hint {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+
+      .samples-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .sample-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface-muted);
+        text-align: left;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .sample-card:hover {
+        border-color: #93c5fd;
+        background: #eff6ff;
+      }
+
+      .sample-thumb {
+        width: 76px;
+        height: 54px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: #e2e8f0;
+        flex-shrink: 0;
+      }
+
+      .sample-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .sample-info {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .sample-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sample-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-top: 2px;
+      }
+
+      /* Form Controls */
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        padding: 10px 12px;
+        transition: border-color 150ms ease;
+      }
+
+      .input:focus,
+      .select:focus,
+      .textarea:focus {
+        border-color: var(--accent);
+        outline: none;
+      }
+
+      .input.with-icon-right {
+        padding-right: 42px;
+      }
+
+      .input.with-icon-left {
+        padding-left: 36px;
+      }
+
+      .input-right-btn {
+        position: absolute;
+        right: 6px;
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .input-right-btn:hover {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .textarea {
+        resize: vertical;
+        min-height: 102px;
+        line-height: 1.55;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .quick-save-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+      }
+
+      .quick-save-bar .input {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      /* Verdict Area */
+      .verdict-divider {
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .verdict-box {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        padding: 16px;
+      }
+
+      .verdict-box.ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-border);
+        color: var(--ok-text);
+      }
+
+      .verdict-box.nok {
+        background: var(--nok-bg);
+        border-color: var(--nok-border);
+        color: var(--nok-text);
+      }
+
+      .verdict-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .verdict-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .verdict-box.ok .verdict-title {
+        color: var(--ok-strong);
+      }
+
+      .verdict-box.nok .verdict-title {
+        color: var(--nok-strong);
+      }
+
+      .verdict-meta {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .verdict-summary {
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.55;
+      }
+
+      .detail-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .detail-block.separated {
+        border-top: 1px solid #f1f5f9;
+        padding-top: 14px;
+      }
+
+      .detail-heading {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .detail-heading.nok {
+        color: var(--nok-strong);
+      }
+
+      .detail-list {
+        margin: 0;
+        padding-left: 20px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #334155;
+      }
+
+      .detail-list.nok {
+        color: #7f1d1d;
+        font-size: 14px;
+      }
+
+      .error-banner {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--nok-border);
+        background: var(--nok-bg);
+        padding: 14px 16px;
+        color: var(--nok-text);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .error-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .error-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .error-text {
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 3px;
+      }
+
+      .idle-note-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .idle-note-text {
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.55;
+        margin-top: 4px;
+      }
+
+      /* Skeleton */
+      .skeleton {
+        background: #e2e8f0;
+        border-radius: var(--radius-md);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* 4-Column Session Summary Strip */
+      .metrics-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+      }
+
+      .metric-cell {
+        padding: 16px 24px;
+        border-right: 1px solid var(--border);
+      }
+
+      .metric-cell:last-child {
+        border-right: 0;
+      }
+
+      .metric-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .metric-value {
+        margin-top: 4px;
+        font-family: var(--font-mono);
+        font-size: 24px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+
+      .metric-value.ok {
+        color: var(--ok-strong);
+      }
+
+      .metric-value.nok {
+        color: var(--nok-strong);
+      }
+
+      /* Section Header */
+      .section-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 18px;
+      }
+
+      .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .section-sub {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      /* History View */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .segmented {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #e2e8f0;
+        padding: 4px;
+        border-radius: var(--radius-lg);
+      }
+
+      .seg-btn {
+        border: 0;
+        background: transparent;
+        border-radius: var(--radius-md);
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .seg-btn.active {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+      }
+
+      .history-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+      }
+
+      thead th {
+        background: var(--surface-muted);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background-color 120ms ease;
+      }
+
+      tbody tr:hover {
+        background: var(--surface-muted);
+      }
+
+      tbody tr.selected {
+        background: #eff6ff;
+      }
+
+      tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+      }
+
+      .td-right {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .status-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .status-inline.ok {
+        color: var(--ok-strong);
+      }
+
+      .status-inline.nok {
+        color: var(--nok-strong);
+      }
+
+      .row-title {
+        font-weight: 600;
+        color: var(--text);
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .row-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .empty-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 64px 24px;
+        text-align: center;
+      }
+
+      .empty-panel p {
+        max-width: 440px;
+        margin: 10px auto 24px;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      /* Presets View */
+      .presets-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .preset-list {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+      }
+
+      .preset-row {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .preset-row:last-child {
+        border-bottom: 0;
+      }
+
+      .preset-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .preset-default-note {
+        font-size: 12px;
+        font-weight: 400;
+        color: #94a3b8;
+        margin-left: 6px;
+      }
+
+      .preset-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+        line-height: 1.5;
+      }
+
+      /* Modals */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 680px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      .camera-stage {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        background: #0f172a;
+      }
+
+      .camera-stage video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .camera-guide {
+        position: absolute;
+        inset: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        pointer-events: none;
+      }
+
+      .camera-error {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 28px;
+        text-align: center;
+        color: #e2e8f0;
+        font-size: 14px;
+      }
+
+      .modal-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .zoom-card {
+        position: relative;
+        max-width: 92vw;
+        max-height: 90vh;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        background: #020617;
+        border: 1px solid #334155;
+      }
+
+      .zoom-card img {
+        display: block;
+        max-height: 88vh;
+        max-width: 90vw;
+        object-fit: contain;
+      }
+
+      .detail-thumb {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        display: block;
+        background: #f1f5f9;
+      }
+
+      .detail-thumb-empty {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #94a3b8;
+        font-size: 12px;
+      }
+
+      @media (max-width: 1024px) {
+        .workbench-grid,
+        .history-grid,
+        .presets-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .topbar-inner {
+          padding: 0 16px;
+          gap: 16px;
+        }
+        .nav {
+          gap: 18px;
+        }
+        .topbar-action {
+          display: none;
+        }
+        .container {
+          padding: 20px 16px 36px;
+        }
+        .panel-header,
+        .panel-body,
+        .samples-strip {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+        .samples-grid {
+          grid-template-columns: 1fr;
+        }
+        .metrics-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .metric-cell {
+          border-bottom: 1px solid var(--border);
+        }
+        .preset-row {
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+  <body>
+    <!-- Strict 3-Zone Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn">TepsiKontrol</button>
+
+        <nav class="nav" aria-label="Ana gezinme">
+          <button type="button" class="nav-btn active" data-tab="station">Kontrol İstasyonu</button>
+          <button type="button" class="nav-btn" data-tab="history">Kontrol Geçmişi</button>
+          <button type="button" class="nav-btn" data-tab="presets">Şablon Kurallar</button>
+        </nav>
+
+        <div class="topbar-action">
+          <button type="button" class="btn btn-dark" id="topPrimaryBtn">HTML İndir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: KONTROL İSTASYONU -->
+      <div id="tab-station" class="stack-lg">
+        <div class="workbench-grid">
+          <!-- Left Column: Visual Tray Viewport -->
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h1 class="panel-title">Tepsi Görüntüsü</h1>
+                <p class="panel-subtitle">
+                  Üstten net çekilmiş tepsi fotoğrafı yükleyin veya kameradan tarayın
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-secondary" id="openCameraBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  Kameradan Çek
+                </button>
+                <button type="button" class="btn btn-secondary" id="chooseFileBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Fotoğraf Seç
+                </button>
+              </div>
+              <input type="file" id="imageInput" accept="image/*" capture="environment" class="hidden" />
+            </div>
+
+            <div class="panel-body">
+              <!-- Empty Dropzone -->
+              <div id="dropzone" class="dropzone" role="button" tabindex="0">
+                <div class="dropzone-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <p class="dropzone-title">Tepsi fotoğrafını buraya sürükleyin veya seçin</p>
+                <p class="dropzone-desc">
+                  JPG, PNG veya WEBP formatında üstten çekilmiş net fotoğraflar en doğru sonucu verir.
+                </p>
+                <div class="dropzone-btns">
+                  <span class="btn btn-primary">Dosya Seç</span>
+                  <button type="button" class="btn btn-secondary" id="dropzoneCameraBtn">
+                    Kamerayı Aç
+                  </button>
+                </div>
+              </div>
+
+              <!-- Image Preview -->
+              <div id="previewWrapper" class="preview-wrapper hidden">
+                <div class="preview-stage">
+                  <img id="previewImg" alt="İncelenecek tepsi fotoğrafı" referrerPolicy="no-referrer" />
+                  <div class="preview-controls">
+                    <button type="button" class="overlay-btn" id="zoomBtn">Büyüt</button>
+                    <button type="button" class="overlay-btn danger" id="clearImageBtn" aria-label="Fotoğrafı kaldır">✕</button>
+                  </div>
+                  <div id="scanningOverlay" class="scanning-overlay hidden">
+                    <svg class="spin" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    <span>Tepsi yuvaları ve parçalar inceleniyor...</span>
+                  </div>
+                </div>
+                <div class="preview-meta">
+                  <div class="meta-group tabular">
+                    <span id="metaFileName" class="meta-filename"></span>
+                    <span aria-hidden="true">·</span>
+                    <span id="metaDims"></span>
+                    <span aria-hidden="true">·</span>
+                    <span id="metaSize"></span>
+                  </div>
+                  <button type="button" class="text-link-btn" id="replaceImageBtn">
+                    Farklı Fotoğraf Yükle
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hosted Sample Trays Strip -->
+            <div id="samplesStrip" class="samples-strip">
+              <div class="samples-header">
+                <h2 class="samples-title">Örnek Tepsilerle Hızlı Test</h2>
+                <span class="samples-hint">Tıklayıp gerçek analiz yapın</span>
+              </div>
+              <div id="samplesGrid" class="samples-grid"></div>
+            </div>
+          </section>
+
+          <!-- Right Column: API Key, Rule Configuration & OK/NOK Decision -->
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">API Anahtarı, Kural ve Karar</h2>
+                <p class="panel-subtitle">
+                  Gemini API anahtarınızı ve kontrol kuralını belirleyip OK / NOK analizi başlatın
+                </p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <!-- API Key Field -->
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="apiKeyInput" class="field-label">Gemini API Anahtarı</label>
+                  <span id="apiModeHint" style="font-size: 11px; color: #64748b;"></span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    type="password"
+                    id="apiKeyInput"
+                    class="input with-icon-right"
+                    placeholder="AIzaSy... anahtarınızı buraya girin"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    id="toggleKeyVisibilityBtn"
+                    class="input-right-btn"
+                    aria-label="Anahtarı göster veya gizle"
+                    title="Göster / Gizle"
+                  >
+                    <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="checkbox-row">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="rememberKeyCheck" />
+                    <span>Bu tarayıcıda hatırla</span>
+                  </label>
+                  <button type="button" id="clearKeyBtn" class="text-link-btn hidden" style="color: #64748b;">
+                    Anahtarı Temizle
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preset Selector -->
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="presetSelect" class="field-label">Kayıtlı Tepsi Şablonu</label>
+                  <button type="button" id="toggleQuickSaveBtn" class="text-link-btn">
+                    Şablon Olarak Kaydet
+                  </button>
+                </div>
+                <select id="presetSelect" class="select"></select>
+              </div>
+
+              <!-- Inline Quick Save -->
+              <div id="quickSaveBar" class="quick-save-bar hidden">
+                <input
+                  type="text"
+                  id="quickSaveNameInput"
+                  class="input"
+                  placeholder="Şablon adı (örn: Hat 2 Alet Kiti)"
+                />
+                <button type="button" id="saveQuickPresetBtn" class="btn btn-dark" style="padding: 7px 12px; font-size: 12px;">
+                  Kaydet
+                </button>
+              </div>
+
+              <!-- Expected Items Textarea -->
+              <div class="field-group">
+                <label for="expectedItemsInput" class="field-label">
+                  Tepside Olması Gereken Parçalar veya Kontrol Kuralı
+                </label>
+                <textarea
+                  id="expectedItemsInput"
+                  class="textarea"
+                  placeholder="Örn: Tepsideki 6 yuvanın tamamı dolu olmalı. İçinde 1 pense, 2 tornavida ve 3 adet cıvata bulunmalı."
+                ></textarea>
+              </div>
+
+              <!-- Primary Analyze Button -->
+              <button type="button" id="analyzeBtn" class="btn btn-primary btn-full" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg>
+                <span id="analyzeBtnLabel">Kontrol Et (OK / NOK)</span>
+              </button>
+
+              <!-- Verdict Section -->
+              <div class="verdict-divider">
+                <!-- Idle State -->
+                <div id="verdictIdle">
+                  <p class="idle-note-title">Sonuç Bekleniyor</p>
+                  <p class="idle-note-text">
+                    API anahtarınızı girip tepsi fotoğrafı seçtikten sonra
+                    <strong>Kontrol Et (OK / NOK)</strong> düğmesine basın. Boş yuvalar, eksik
+                    parçalar ve tespit edilen içerik burada raporlanır.
+                  </p>
+                </div>
+
+                <!-- Loading Skeleton -->
+                <div id="verdictLoading" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+                  <div class="skeleton" style="height: 54px; width: 100%;"></div>
+                  <div class="skeleton" style="height: 16px; width: 85%;"></div>
+                  <div class="skeleton" style="height: 16px; width: 65%;"></div>
+                </div>
+
+                <!-- Inline Error -->
+                <div id="verdictError" class="error-banner hidden" role="alert">
+                  <div class="error-head">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <div>
+                      <div class="error-title">Analiz Tamamlanamadı</div>
+                      <p id="verdictErrorText" class="error-text"></p>
+                    </div>
+                  </div>
+                  <div>
+                    <button type="button" id="retryBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+                      Tekrar Dene
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Populated Result -->
+                <div id="verdictResult" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+                  <div id="verdictBox" class="verdict-box">
+                    <div class="verdict-head">
+                      <span id="verdictIcon"></span>
+                      <div>
+                        <div id="verdictTitle" class="verdict-title"></div>
+                        <div id="verdictMeta" class="verdict-meta"></div>
+                      </div>
+                    </div>
+                    <p id="verdictSummary" class="verdict-summary"></p>
+                  </div>
+
+                  <div id="missingBlock" class="detail-block hidden">
+                    <h3 class="detail-heading nok">Eksik veya Hatalı Parçalar</h3>
+                    <ul id="missingList" class="detail-list nok"></ul>
+                  </div>
+
+                  <div id="detectedBlock" class="detail-block separated hidden">
+                    <h3 class="detail-heading">Tepside Tespit Edilen Parçalar</h3>
+                    <ul id="detectedList" class="detail-list"></ul>
+                  </div>
+
+                  <div>
+                    <button type="button" id="nextTrayBtn" class="btn btn-secondary">
+                      Yeni Tepsi Tara
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4-Column Session Summary Strip -->
+        <section class="metrics-strip" aria-label="Oturum Özeti">
+          <div class="metric-cell">
+            <div class="metric-label">Toplam Kontrol</div>
+            <div id="statTotal" class="metric-value">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">OK (Kabul)</div>
+            <div id="statOk" class="metric-value ok">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">NOK (Eksik / Ret)</div>
+            <div id="statNok" class="metric-value nok">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Kabul Oranı</div>
+            <div id="statRate" class="metric-value">—</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: KONTROL GEÇMİŞİ -->
+      <div id="tab-history" class="stack-lg hidden">
+        <div id="historyEmpty" class="empty-panel hidden">
+          <h1 class="section-title" style="font-size: 20px;">Henüz Kontrol Kaydı Yok</h1>
+          <p>
+            Kontrol İstasyonu üzerinden gerçekleştirdiğiniz tüm OK ve NOK tepsi incelemeleri burada
+            tarih, özet ve eksik parça listesiyle saklanır.
+          </p>
+          <button type="button" class="btn btn-primary" id="startFirstBtn">
+            İlk Kontrolü Başlat
+          </button>
+        </div>
+
+        <div id="historyContent" class="stack-lg hidden">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Kontrol Geçmişi</h1>
+              <p id="historySummaryMeta" class="section-sub tabular"></p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="exportCsvBtn">CSV İndir</button>
+              <div id="clearConfirmGroup" class="toolbar-actions hidden">
+                <button type="button" class="btn btn-danger" id="confirmClearHistoryBtn">
+                  Tümünü Sil
+                </button>
+                <button type="button" class="btn btn-secondary" id="cancelClearHistoryBtn">
+                  Vazgeç
+                </button>
+              </div>
+              <button type="button" class="btn btn-danger-outline" id="clearHistoryBtn">
+                Geçmişi Temizle
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="segmented" id="historyFilterGroup">
+              <button type="button" class="seg-btn active" data-filter="ALL" id="filterAllBtn">Tümü (0)</button>
+              <button type="button" class="seg-btn" data-filter="OK" id="filterOkBtn">OK (0)</button>
+              <button type="button" class="seg-btn" data-filter="NOK" id="filterNokBtn">NOK (0)</button>
+            </div>
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="text"
+                id="historySearchInput"
+                class="input with-icon-left"
+                placeholder="Kural, özet veya eksik parça ara..."
+              />
+            </div>
+          </div>
+
+          <div class="history-grid">
+            <div class="panel" style="overflow: hidden;">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Durum</th>
+                      <th>Kural / Tepsi</th>
+                      <th class="td-right">Yuva</th>
+                      <th class="td-right">Tarih</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div id="historyDetailPane" class="panel-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ŞABLON KURALLAR -->
+      <div id="tab-presets" class="stack-lg hidden">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Şablon Kurallar</h1>
+            <p class="section-sub">
+              Sık kullanılan tepsi reçetelerini kaydedin ve kontrol istasyonunda tek tıkla yükleyin.
+            </p>
+          </div>
+        </div>
+
+        <div class="presets-grid">
+          <form id="presetForm" class="panel">
+            <div class="panel-body">
+              <h2 class="panel-title">Yeni Tepsi Kuralı Ekle</h2>
+              <div class="field-group">
+                <label for="newPresetName" class="field-label">Tepsi / Hat Adı</label>
+                <input
+                  type="text"
+                  id="newPresetName"
+                  class="input"
+                  placeholder="Örn: Hat 3 — Hidrolik Bağlantı Tepsisi"
+                />
+              </div>
+              <div class="field-group">
+                <label for="newPresetRule" class="field-label">
+                  Beklenen Parçalar ve Kontrol Kuralı
+                </label>
+                <textarea
+                  id="newPresetRule"
+                  class="textarea"
+                  placeholder="Örn: Tepside 4 adet M10 cıvata, 4 adet pul, 1 adet conta bulunmalı. Boş yuva olmamalı."
+                ></textarea>
+              </div>
+              <p id="presetFormError" class="hidden" style="font-size: 13px; color: #dc2626; font-weight: 500;"></p>
+              <button type="submit" class="btn btn-primary btn-full">Şablonu Kaydet</button>
+            </div>
+          </form>
+
+          <div id="presetsList" class="preset-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Live Camera Modal -->
+    <div id="cameraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+      <div class="modal-card">
+        <div class="panel-header">
+          <h2 id="cameraTitle" class="panel-title">Canlı Kameradan Tepsi Çek</h2>
+          <button type="button" id="closeCameraBtn" class="btn btn-secondary btn-icon" aria-label="Kamerayı kapat">✕</button>
+        </div>
+        <div class="camera-stage">
+          <video id="cameraVideo" playsinline muted></video>
+          <div id="cameraGuide" class="camera-guide"></div>
+          <div id="cameraErrorBox" class="camera-error hidden">
+            <p id="cameraErrorMsg"></p>
+            <button type="button" id="retryCameraBtn" class="btn btn-secondary">Tekrar Dene</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="switchCameraBtn" class="btn btn-secondary">Kamerayı Değiştir</button>
+          <div class="toolbar-actions">
+            <button type="button" id="cancelCameraBtn" class="btn btn-secondary">İptal</button>
+            <button type="button" id="capturePhotoBtn" class="btn btn-primary" disabled>Fotoğraf Çek</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Zoom Lightbox -->
+    <div id="zoomModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Büyütülmüş tepsi fotoğrafı">
+      <div class="zoom-card" id="zoomCard">
+        <button
+          type="button"
+          id="closeZoomBtn"
+          class="overlay-btn"
+          style="position: absolute; top: 12px; right: 12px; z-index: 2;"
+          aria-label="Önizlemeyi kapat"
+        >
+          ✕
+        </button>
+        <img id="zoomImg" alt="Büyütülmüş tepsi fotoğrafı" referrerPolicy="no-referrer" />
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const GEMINI_DIRECT_MODEL = 'gemini-2.5-flash';
+        const HISTORY_KEY = 'tepsikontrol_history_v1';
+        const PRESETS_KEY = 'tepsikontrol_presets_v1';
+        const API_KEY_STORAGE = 'tepsikontrol_gemini_api_key';
+        const MAX_HISTORY_ITEMS = 40;
+        const MAX_UPLOAD_DIM = 1600;
+        const IS_LOCAL_FILE = window.location.protocol === 'file:';
+
+        const DEFAULT_PRESETS = [
+          {
+            id: 'preset-tool-kit-5',
+            name: '5 Parçalı Temel Alet Tepsisi',
+            expectedItems:
+              'Tepside 1 adet kırmızı saplı pense, 2 adet sarı-siyah saplı tornavida ve 2 adet metal cıvata eksiksiz bulunmalıdır (sağ kenardaki yuvarlak oyuklar parça yuvası değildir).',
+            isDefault: true,
+          },
+          {
+            id: 'preset-shadow-foam-all',
+            name: 'Sarı Tabanlı Sünger Tepsi (Tüm Yuvalar Dolu)',
+            expectedItems:
+              'Tepsideki tüm sarı tabanlı bölmeler/yuvalar dolu olmalıdır. 1 adet pense, 2 adet tornavida, 1 adet ek el aleti ve 3 adet cıvata eksiksiz yerinde olmalıdır; boş sarı yuva görünüyorsa NOK verilmelidir.',
+            isDefault: true,
+          },
+          {
+            id: 'preset-general-slots',
+            name: 'Genel Boş Yuva Kontrolü',
+            expectedItems:
+              'Tepsideki tüm bölmelerin ve yuvaların dolu olup olmadığını kontrol et. Tek bir boş yuva veya eksik parça bile varsa NOK olarak işaretle.',
+            isDefault: true,
+          },
+          {
+            id: 'preset-assembly-fasteners',
+            name: 'Montaj Bağlantı Kiti (6 Yuva)',
+            expectedItems:
+              'Tepsideki 6 yuvanın tamamı dolu olmalıdır: 1 pense, 2 tornavida ve 3 adet paslanmaz altıgen cıvata bulunmalıdır.',
+            isDefault: true,
+          },
+        ];
+
+        const SAMPLE_TRAYS = [
+          {
+            id: 'sample-complete',
+            title: 'Tam Alet Tepsisi Örneği',
+            subtitle: '1 pense · 2 tornavida · 2 cıvata',
+            imageUrl: '/src/assets/images/sample_tray_complete_1797091875040.jpg',
+            ruleName: '5 Parçalı Temel Alet Tepsisi',
+            expectedItems: DEFAULT_PRESETS[0].expectedItems,
+            fileName: 'ornek_tam_tepsi.jpg',
+          },
+          {
+            id: 'sample-missing',
+            title: 'Eksik Parçalı Tepsi Örneği',
+            subtitle: 'Boş sarı yuvalar mevcut',
+            imageUrl: '/src/assets/images/sample_tray_missing_1797091877150.jpg',
+            ruleName: 'Sarı Tabanlı Sünger Tepsi (Tüm Yuvalar Dolu)',
+            expectedItems: DEFAULT_PRESETS[1].expectedItems,
+            fileName: 'ornek_eksik_tepsi.jpg',
+          },
+        ];
+
+        // App State
+        const state = {
+          activeTab: 'station',
+          presets: loadPresets(),
+          history: loadHistory(),
+          selectedPresetId: '',
+          loadedImage: null,
+          isAnalyzing: false,
+          result: null,
+          error: null,
+          historyFilter: 'ALL',
+          historySearch: '',
+          selectedHistoryId: null,
+          cameraStream: null,
+          cameraFacing: 'environment',
+          cameraReady: false,
+        };
+
+        state.selectedPresetId = state.presets[0] ? state.presets[0].id : 'custom';
+
+        // DOM references
+        const el = {
+          brandBtn: document.getElementById('brandBtn'),
+          topPrimaryBtn: document.getElementById('topPrimaryBtn'),
+          navBtns: Array.from(document.querySelectorAll('.nav-btn')),
+          tabs: {
+            station: document.getElementById('tab-station'),
+            history: document.getElementById('tab-history'),
+            presets: document.getElementById('tab-presets'),
+          },
+          imageInput: document.getElementById('imageInput'),
+          openCameraBtn: document.getElementById('openCameraBtn'),
+          chooseFileBtn: document.getElementById('chooseFileBtn'),
+          dropzone: document.getElementById('dropzone'),
+          dropzoneCameraBtn: document.getElementById('dropzoneCameraBtn'),
+          previewWrapper: document.getElementById('previewWrapper'),
+          previewImg: document.getElementById('previewImg'),
+          zoomBtn: document.getElementById('zoomBtn'),
+          clearImageBtn: document.getElementById('clearImageBtn'),
+          replaceImageBtn: document.getElementById('replaceImageBtn'),
+          scanningOverlay: document.getElementById('scanningOverlay'),
+          metaFileName: document.getElementById('metaFileName'),
+          metaDims: document.getElementById('metaDims'),
+          metaSize: document.getElementById('metaSize'),
+          samplesStrip: document.getElementById('samplesStrip'),
+          samplesGrid: document.getElementById('samplesGrid'),
+
+          apiKeyInput: document.getElementById('apiKeyInput'),
+          apiModeHint: document.getElementById('apiModeHint'),
+          toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
+          rememberKeyCheck: document.getElementById('rememberKeyCheck'),
+          clearKeyBtn: document.getElementById('clearKeyBtn'),
+
+          presetSelect: document.getElementById('presetSelect'),
+          toggleQuickSaveBtn: document.getElementById('toggleQuickSaveBtn'),
+          quickSaveBar: document.getElementById('quickSaveBar'),
+          quickSaveNameInput: document.getElementById('quickSaveNameInput'),
+          saveQuickPresetBtn: document.getElementById('saveQuickPresetBtn'),
+          expectedItemsInput: document.getElementById('expectedItemsInput'),
+          analyzeBtn: document.getElementById('analyzeBtn'),
+          analyzeBtnLabel: document.getElementById('analyzeBtnLabel'),
+
+          verdictIdle: document.getElementById('verdictIdle'),
+          verdictLoading: document.getElementById('verdictLoading'),
+          verdictError: document.getElementById('verdictError'),
+          verdictErrorText: document.getElementById('verdictErrorText'),
+          retryBtn: document.getElementById('retryBtn'),
+          verdictResult: document.getElementById('verdictResult'),
+          verdictBox: document.getElementById('verdictBox'),
+          verdictIcon: document.getElementById('verdictIcon'),
+          verdictTitle: document.getElementById('verdictTitle'),
+          verdictMeta: document.getElementById('verdictMeta'),
+          verdictSummary: document.getElementById('verdictSummary'),
+          missingBlock: document.getElementById('missingBlock'),
+          missingList: document.getElementById('missingList'),
+          detectedBlock: document.getElementById('detectedBlock'),
+          detectedList: document.getElementById('detectedList'),
+          nextTrayBtn: document.getElementById('nextTrayBtn'),
+
+          statTotal: document.getElementById('statTotal'),
+          statOk: document.getElementById('statOk'),
+          statNok: document.getElementById('statNok'),
+          statRate: document.getElementById('statRate'),
+
+          historyEmpty: document.getElementById('historyEmpty'),
+          historyContent: document.getElementById('historyContent'),
+          startFirstBtn: document.getElementById('startFirstBtn'),
+          historySummaryMeta: document.getElementById('historySummaryMeta'),
+          exportCsvBtn: document.getElementById('exportCsvBtn'),
+          clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+          clearConfirmGroup: document.getElementById('clearConfirmGroup'),
+          confirmClearHistoryBtn: document.getElementById('confirmClearHistoryBtn'),
+          cancelClearHistoryBtn: document.getElementById('cancelClearHistoryBtn'),
+          filterAllBtn: document.getElementById('filterAllBtn'),
+          filterOkBtn: document.getElementById('filterOkBtn'),
+          filterNokBtn: document.getElementById('filterNokBtn'),
+          historySearchInput: document.getElementById('historySearchInput'),
+          historyTableBody: document.getElementById('historyTableBody'),
+          historyDetailPane: document.getElementById('historyDetailPane'),
+
+          presetForm: document.getElementById('presetForm'),
+          newPresetName: document.getElementById('newPresetName'),
+          newPresetRule: document.getElementById('newPresetRule'),
+          presetFormError: document.getElementById('presetFormError'),
+          presetsList: document.getElementById('presetsList'),
+
+          cameraModal: document.getElementById('cameraModal'),
+          cameraVideo: document.getElementById('cameraVideo'),
+          cameraGuide: document.getElementById('cameraGuide'),
+          cameraErrorBox: document.getElementById('cameraErrorBox'),
+          cameraErrorMsg: document.getElementById('cameraErrorMsg'),
+          retryCameraBtn: document.getElementById('retryCameraBtn'),
+          closeCameraBtn: document.getElementById('closeCameraBtn'),
+          cancelCameraBtn: document.getElementById('cancelCameraBtn'),
+          switchCameraBtn: document.getElementById('switchCameraBtn'),
+          capturePhotoBtn: document.getElementById('capturePhotoBtn'),
+
+          zoomModal: document.getElementById('zoomModal'),
+          zoomCard: document.getElementById('zoomCard'),
+          zoomImg: document.getElementById('zoomImg'),
+          closeZoomBtn: document.getElementById('closeZoomBtn'),
+        };
+
+        // Storage Helpers
+        function loadHistory() {
+          try {
+            const raw = localStorage.getItem(HISTORY_KEY);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function saveHistory() {
+          try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, MAX_HISTORY_ITEMS)));
+          } catch {
+            try {
+              localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 15)));
+            } catch {
+              // Ignore quota errors
+            }
+          }
+        }
+
+        function loadPresets() {
+          try {
+            const raw = localStorage.getItem(PRESETS_KEY);
+            if (!raw) return DEFAULT_PRESETS.slice();
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_PRESETS.slice();
+          } catch {
+            return DEFAULT_PRESETS.slice();
+          }
+        }
+
+        function savePresets() {
+          try {
+            localStorage.setItem(PRESETS_KEY, JSON.stringify(state.presets));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+
+        function initSavedApiKey() {
+          try {
+            const saved = localStorage.getItem(API_KEY_STORAGE);
+            if (saved) {
+              el.apiKeyInput.value = saved;
+              el.rememberKeyCheck.checked = true;
+              el.clearKeyBtn.classList.remove('hidden');
+            }
+          } catch {
+            // Ignore
+          }
+          el.apiModeHint.textContent = IS_LOCAL_FILE
+            ? 'Doğrudan HTML modu'
+            : 'Doğrudan API anahtarıyla çalışır';
+        }
+
+        // Formatting helpers
+        function formatBytes(bytes) {
+          if (bytes < 1024) return bytes + ' B';
+          if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+          return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function formatDate(iso) {
+          try {
+            return new Intl.DateTimeFormat('tr-TR', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }).format(new Date(iso));
+          } catch {
+            return iso;
+          }
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        // Image Helpers
+        function loadImageElement(src) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Görsel yüklenemedi.'));
+            img.src = src;
+          });
+        }
+
+        function renderCanvas(img, maxDim, quality) {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (Math.max(w, h) > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          return { dataUrl: canvas.toDataURL('image/jpeg', quality), width: w, height: h };
+        }
+
+        async function createThumbnail(dataUrl) {
+          try {
+            const img = await loadImageElement(dataUrl);
+            return renderCanvas(img, 320, 0.72).dataUrl;
+          } catch {
+            return '';
+          }
+        }
+
+        async function fileToLoadedImage(file) {
+          if (!file.type || !file.type.startsWith('image/')) {
+            throw new Error('Lütfen yalnızca görsel dosyası (JPG, PNG, WEBP) seçin.');
+          }
+          const rawDataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+            reader.readAsDataURL(file);
+          });
+          const img = await loadImageElement(rawDataUrl);
+          const needsResize =
+            Math.max(img.naturalWidth, img.naturalHeight) > MAX_UPLOAD_DIM ||
+            file.size > 4 * 1024 * 1024;
+          if (needsResize) {
+            const resized = renderCanvas(img, MAX_UPLOAD_DIM, 0.88);
+            const base64 = resized.dataUrl.split(',')[1] || '';
+            return {
+              dataUrl: resized.dataUrl,
+              base64,
+              mimeType: 'image/jpeg',
+              fileName: file.name,
+              width: resized.width,
+              height: resized.height,
+              sizeBytes: Math.round((base64.length * 3) / 4),
+            };
+          }
+          return {
+            dataUrl: rawDataUrl,
+            base64: rawDataUrl.split(',')[1] || '',
+            mimeType: file.type === 'image/jpg' ? 'image/jpeg' : file.type,
+            fileName: file.name,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            sizeBytes: file.size,
+          };
+        }
+
+        // Normalize AI result safely
+        function normalizeResult(raw, durationMs) {
+          const rawStatus = typeof raw.status === 'string' ? raw.status.trim().toUpperCase() : 'NOK';
+          const status = rawStatus === 'OK' ? 'OK' : 'NOK';
+          const summary =
+            typeof raw.summary === 'string' && raw.summary.trim()
+              ? raw.summary.trim()
+              : status === 'OK'
+                ? 'Tepsideki tüm beklenen parçalar eksiksiz ve yerindedir.'
+                : 'Tepside eksik parça veya boş yuva tespit edildi.';
+          const missing_items =
+            status === 'OK'
+              ? []
+              : Array.isArray(raw.missing_items)
+                ? raw.missing_items.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim())
+                : [];
+          const detected_items = Array.isArray(raw.detected_items)
+            ? raw.detected_items.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim())
+            : [];
+          const filled_slots =
+            typeof raw.filled_slots === 'number' && Number.isFinite(raw.filled_slots) && raw.filled_slots >= 0
+              ? Math.round(raw.filled_slots)
+              : null;
+          const expected_slots =
+            typeof raw.expected_slots === 'number' && Number.isFinite(raw.expected_slots) && raw.expected_slots >= 0
+              ? Math.round(raw.expected_slots)
+              : null;
+          return {
+            status,
+            summary,
+            missing_items,
+            detected_items,
+            filled_slots,
+            expected_slots,
+            durationMs,
+            analyzedAt: new Date().toISOString(),
+          };
+        }
+
+        // Direct browser call to Gemini REST API using user's API key
+        async function callGeminiDirect(apiKey, image, expectedText) {
+          const startedAt = Date.now();
+          const ruleText =
+            expectedText ||
+            'Tepsideki tüm bölmelerin/yuvaların dolu olup olmadığını kontrol et, boş yuva veya eksik parça varsa NOK say.';
+
+          const promptText = [
+            'Sen deneyimli bir endüstriyel görsel kalite kontrol (QC) uzmanısın. Yüklenen tepsi fotoğrafını titizlikle incele.',
+            'Kontrol Kuralı / Beklenen Parçalar: "' + ruleText + '"',
+            '',
+            'Görevin:',
+            '1. Fotoğraftaki tüm parçaları, adetlerini ve yuvaların doluluk durumunu dikkatlice say ve tanımla.',
+            '2. Beklenen parça listesi veya doluluk kuralıyla birebir karşılaştır.',
+            '3. Eğer kuralda belirtilen tüm parçalar eksiksiz ve yerindeyse status değerini "OK" yap.',
+            '4. En az bir parça bile eksikse veya bir yuva boşsa status değerini "NOK" yap ve eksikleri net maddeler halinde missing_items listesine yaz.',
+            '5. Tüm açıklamaları net ve teknik Türkçe ile yaz.',
+          ].join('\n');
+
+          const url =
+            'https://generativelanguage.googleapis.com/v1beta/models/' +
+            GEMINI_DIRECT_MODEL +
+            ':generateContent';
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    { text: promptText },
+                    {
+                      inline_data: {
+                        mime_type: image.mimeType,
+                        data: image.base64,
+                      },
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                response_mime_type: 'application/json',
+                temperature: 0.1,
+                response_schema: {
+                  type: 'OBJECT',
+                  properties: {
+                    status: { type: 'STRING' },
+                    summary: { type: 'STRING' },
+                    missing_items: { type: 'ARRAY', items: { type: 'STRING' } },
+                    detected_items: { type: 'ARRAY', items: { type: 'STRING' } },
+                    filled_slots: { type: 'INTEGER', nullable: true },
+                    expected_slots: { type: 'INTEGER', nullable: true },
+                  },
+                  required: ['status', 'summary', 'missing_items', 'detected_items'],
+                },
+              },
+            }),
+          });
+
+          const data = await response.json();
+          if (!response.ok || data.error) {
+            const msg = data && data.error && data.error.message ? data.error.message : 'Gemini API hatası (' + response.status + ')';
+            throw new Error(msg);
+          }
+
+          const rawText =
+            data.candidates &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].text;
+
+          if (!rawText) {
+            throw new Error('Model boş yanıt döndürdü.');
+          }
+
+          const parsed = JSON.parse(rawText);
+          return normalizeResult(parsed, Date.now() - startedAt);
+        }
+
+        // Fallback to server route ONLY when hosted over HTTP/HTTPS and user leaves API key blank
+        async function callServerFallback(image, expectedText, ruleName) {
+          const response = await fetch('/api/analyze-tray', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: image.base64,
+              mimeType: image.mimeType,
+              expectedItems: expectedText,
+              ruleName,
+            }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data && data.error ? data.error : 'Sunucu analizi başarısız oldu.');
+          }
+          return normalizeResult(data, typeof data.durationMs === 'number' ? data.durationMs : 0);
+        }
+
+        // Main Analyze Action
+        async function analyzeTray() {
+          const apiKey = el.apiKeyInput.value.trim();
+          const expectedText = el.expectedItemsInput.value.trim();
+
+          if (!state.loadedImage) {
+            state.error = 'Lütfen kontrol etmek için bir tepsi fotoğrafı seçin veya kameradan çekin.';
+            renderStation();
+            return;
+          }
+
+          if (!apiKey && IS_LOCAL_FILE) {
+            state.error = 'Lütfen Gemini API anahtarınızı girin (AIzaSy...).';
+            el.apiKeyInput.focus();
+            renderStation();
+            return;
+          }
+
+          state.isAnalyzing = true;
+          state.error = null;
+          state.result = null;
+          renderStation();
+
+          const activePreset = state.presets.find((p) => p.id === state.selectedPresetId);
+          const ruleName = activePreset ? activePreset.name : 'Özel Kural';
+
+          try {
+            let result;
+            if (apiKey) {
+              result = await callGeminiDirect(apiKey, state.loadedImage, expectedText);
+            } else {
+              result = await callServerFallback(state.loadedImage, expectedText, ruleName);
+            }
+
+            state.result = result;
+            const thumb = await createThumbnail(state.loadedImage.dataUrl);
+            const record = Object.assign({}, result, {
+              id: 'qc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              ruleName,
+              expectedItems:
+                expectedText ||
+                'Tepsideki tüm bölmelerin/yuvaların dolu olup olmadığını kontrol et.',
+              fileName: state.loadedImage.fileName,
+              thumbnailDataUrl: thumb,
+            });
+            state.history.unshift(record);
+            state.selectedHistoryId = record.id;
+            saveHistory();
+          } catch (err) {
+            state.error =
+              err && err.message
+                ? err.message
+                : 'Analiz sırasında beklenmeyen bir hata oluştu.';
+          } finally {
+            state.isAnalyzing = false;
+            renderAll();
+          }
+        }
+
+        // Render Functions
+        function setActiveTab(tab) {
+          state.activeTab = tab;
+          el.navBtns.forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+          });
+          Object.keys(el.tabs).forEach((key) => {
+            el.tabs[key].classList.toggle('hidden', key !== tab);
+          });
+          if (tab === 'history') renderHistory();
+          if (tab === 'presets') renderPresetsList();
+        }
+
+        function renderPresetDropdown() {
+          const current = state.selectedPresetId;
+          let optionsHtml = '<option value="custom">Özel Kural (Serbest Metin)</option>';
+          state.presets.forEach((p) => {
+            optionsHtml +=
+              '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</option>';
+          });
+          el.presetSelect.innerHTML = optionsHtml;
+          el.presetSelect.value =
+            current === 'custom' || state.presets.some((p) => p.id === current) ? current : 'custom';
+        }
+
+        function renderSamples() {
+          if (IS_LOCAL_FILE) {
+            el.samplesStrip.classList.add('hidden');
+            return;
+          }
+          el.samplesGrid.innerHTML = '';
+          SAMPLE_TRAYS.forEach((sample) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sample-card';
+            btn.innerHTML =
+              '<div class="sample-thumb"><img src="' +
+              escapeHtml(sample.imageUrl) +
+              '" alt="' +
+              escapeHtml(sample.title) +
+              '" referrerpolicy="no-referrer" /></div>' +
+              '<div class="sample-info"><div class="sample-name">' +
+              escapeHtml(sample.title) +
+              '</div><div class="sample-sub">' +
+              escapeHtml(sample.subtitle) +
+              '</div></div>';
+
+            const img = btn.querySelector('img');
+            img.addEventListener('error', () => {
+              el.samplesStrip.classList.add('hidden');
+            });
+
+            btn.addEventListener('click', async () => {
+              state.error = null;
+              state.result = null;
+              try {
+                const res = await fetch(sample.imageUrl);
+                if (!res.ok) throw new Error('Örnek görsel yüklenemedi.');
+                const blob = await res.blob();
+                const file = new File([blob], sample.fileName, { type: blob.type || 'image/jpeg' });
+                state.loadedImage = await fileToLoadedImage(file);
+                const match = state.presets.find((p) => p.name === sample.ruleName);
+                if (match) {
+                  state.selectedPresetId = match.id;
+                  el.expectedItemsInput.value = match.expectedItems;
+                } else {
+                  state.selectedPresetId = 'custom';
+                  el.expectedItemsInput.value = sample.expectedItems;
+                }
+                renderPresetDropdown();
+                renderStation();
+              } catch (err) {
+                state.error = err.message || 'Örnek fotoğraf yüklenemedi.';
+                renderStation();
+              }
+            });
+
+            el.samplesGrid.appendChild(btn);
+          });
+        }
+
+        function renderStation() {
+          // Image Stage
+          if (state.loadedImage) {
+            el.dropzone.classList.add('hidden');
+            el.previewWrapper.classList.remove('hidden');
+            el.previewImg.src = state.loadedImage.dataUrl;
+            el.metaFileName.textContent = state.loadedImage.fileName;
+            el.metaDims.textContent = state.loadedImage.width + ' × ' + state.loadedImage.height + ' px';
+            el.metaSize.textContent = formatBytes(state.loadedImage.sizeBytes);
+            el.scanningOverlay.classList.toggle('hidden', !state.isAnalyzing);
+          } else {
+            el.dropzone.classList.remove('hidden');
+            el.previewWrapper.classList.add('hidden');
+            el.scanningOverlay.classList.add('hidden');
+          }
+
+          // Analyze Button
+          el.analyzeBtn.disabled = state.isAnalyzing || !state.loadedImage;
+          el.analyzeBtnLabel.textContent = state.isAnalyzing
+            ? 'Analiz Ediliyor...'
+            : 'Kontrol Et (OK / NOK)';
+
+          // Verdict States
+          el.verdictIdle.classList.add('hidden');
+          el.verdictLoading.classList.add('hidden');
+          el.verdictError.classList.add('hidden');
+          el.verdictResult.classList.add('hidden');
+
+          if (state.error) {
+            el.verdictError.classList.remove('hidden');
+            el.verdictErrorText.textContent = state.error;
+          } else if (state.isAnalyzing) {
+            el.verdictLoading.classList.remove('hidden');
+          } else if (state.result) {
+            const r = state.result;
+            el.verdictResult.classList.remove('hidden');
+            el.verdictBox.className = 'verdict-box ' + (r.status === 'OK' ? 'ok' : 'nok');
+            el.verdictIcon.innerHTML =
+              r.status === 'OK'
+                ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>'
+                : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            el.verdictTitle.textContent = r.status === 'OK' ? 'OK — TAMAM' : 'NOK — EKSİK VAR';
+            const slotStr =
+              r.filled_slots !== null && r.expected_slots !== null
+                ? r.filled_slots + ' / ' + r.expected_slots + ' yuva dolu · '
+                : '';
+            el.verdictMeta.textContent = slotStr + (r.durationMs / 1000).toFixed(1) + ' sn';
+            el.verdictSummary.textContent = r.summary;
+
+            if (r.status === 'NOK') {
+              el.missingBlock.classList.remove('hidden');
+              el.missingList.innerHTML =
+                r.missing_items.length > 0
+                  ? r.missing_items.map((item) => '<li>' + escapeHtml(item) + '</li>').join('')
+                  : '<li>Eksik parça detayı belirtilmedi ancak tepsi kurala uygun değil.</li>';
+            } else {
+              el.missingBlock.classList.add('hidden');
+            }
+
+            if (r.detected_items.length > 0) {
+              el.detectedBlock.classList.remove('hidden');
+              el.detectedList.innerHTML = r.detected_items
+                .map((item) => '<li>' + escapeHtml(item) + '</li>')
+                .join('');
+            } else {
+              el.detectedBlock.classList.add('hidden');
+            }
+          } else {
+            el.verdictIdle.classList.remove('hidden');
+          }
+
+          // Session Metrics
+          const total = state.history.length;
+          const ok = state.history.filter((h) => h.status === 'OK').length;
+          const nok = total - ok;
+          el.statTotal.textContent = String(total);
+          el.statOk.textContent = String(ok);
+          el.statNok.textContent = String(nok);
+          el.statRate.textContent = total > 0 ? '%' + Math.round((ok / total) * 100) : '—';
+        }
+
+        function getFilteredHistory() {
+          const q = state.historySearch.trim().toLocaleLowerCase('tr-TR');
+          return state.history.filter((item) => {
+            if (state.historyFilter !== 'ALL' && item.status !== state.historyFilter) return false;
+            if (!q) return true;
+            return (
+              item.ruleName.toLocaleLowerCase('tr-TR').includes(q) ||
+              item.summary.toLocaleLowerCase('tr-TR').includes(q) ||
+              item.fileName.toLocaleLowerCase('tr-TR').includes(q) ||
+              item.missing_items.some((m) => m.toLocaleLowerCase('tr-TR').includes(q))
+            );
+          });
+        }
+
+        function renderHistory() {
+          const total = state.history.length;
+          if (total === 0) {
+            el.historyEmpty.classList.remove('hidden');
+            el.historyContent.classList.add('hidden');
+            return;
+          }
+
+          el.historyEmpty.classList.add('hidden');
+          el.historyContent.classList.remove('hidden');
+
+          const ok = state.history.filter((h) => h.status === 'OK').length;
+          const nok = total - ok;
+          el.historySummaryMeta.textContent = total + ' kayıt · ' + ok + ' OK · ' + nok + ' NOK';
+          el.filterAllBtn.textContent = 'Tümü (' + total + ')';
+          el.filterOkBtn.textContent = 'OK (' + ok + ')';
+          el.filterNokBtn.textContent = 'NOK (' + nok + ')';
+
+          Array.from(el.historyFilterGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.filter === state.historyFilter);
+          });
+
+          const filtered = getFilteredHistory();
+          el.exportCsvBtn.disabled = filtered.length === 0;
+
+          if (filtered.length === 0) {
+            el.historyTableBody.innerHTML =
+              '<tr><td colspan="4" style="text-align: center; padding: 36px; color: #64748b;">Seçili filtreye uygun kontrol kaydı bulunamadı.</td></tr>';
+            el.historyDetailPane.innerHTML =
+              '<p style="text-align: center; padding: 32px 0; font-size: 13px; color: #64748b;">Detay görmek için tablodan bir kontrol kaydı seçin.</p>';
+            return;
+          }
+
+          let selected = filtered.find((r) => r.id === state.selectedHistoryId);
+          if (!selected) {
+            selected = filtered[0];
+            state.selectedHistoryId = selected.id;
+          }
+
+          el.historyTableBody.innerHTML = '';
+          filtered.forEach((rec) => {
+            const tr = document.createElement('tr');
+            if (rec.id === selected.id) tr.className = 'selected';
+            const slots =
+              rec.filled_slots !== null && rec.expected_slots !== null
+                ? rec.filled_slots + ' / ' + rec.expected_slots
+                : '—';
+            tr.innerHTML =
+              '<td><span class="status-inline ' +
+              (rec.status === 'OK' ? 'ok' : 'nok') +
+              '">' +
+              rec.status +
+              '</span></td>' +
+              '<td><div class="row-title">' +
+              escapeHtml(rec.ruleName) +
+              '</div><div class="row-sub">' +
+              escapeHtml(rec.summary) +
+              '</div></td>' +
+              '<td class="td-right tabular" style="color: #475569;">' +
+              slots +
+              '</td>' +
+              '<td class="td-right tabular" style="color: #64748b; font-size: 12px;">' +
+              escapeHtml(formatDate(rec.analyzedAt)) +
+              '</td>';
+            tr.addEventListener('click', () => {
+              state.selectedHistoryId = rec.id;
+              renderHistory();
+            });
+            el.historyTableBody.appendChild(tr);
+          });
+
+          // Render Selected Record Detail
+          const thumbHtml = selected.thumbnailDataUrl
+            ? '<img src="' +
+              escapeHtml(selected.thumbnailDataUrl) +
+              '" alt="' +
+              escapeHtml(selected.ruleName) +
+              '" class="detail-thumb" referrerpolicy="no-referrer" />'
+            : '<div class="detail-thumb-empty">Önizleme kaydı yok</div>';
+
+          const missingHtml =
+            selected.status === 'NOK'
+              ? '<div class="detail-block separated"><h3 class="detail-heading nok">Eksik veya Hatalı Parçalar</h3>' +
+                (selected.missing_items.length > 0
+                  ? '<ul class="detail-list nok">' +
+                    selected.missing_items.map((m) => '<li>' + escapeHtml(m) + '</li>').join('') +
+                    '</ul>'
+                  : '<p style="font-size: 13px; color: #991b1b;">Eksik parça detayı belirtilmedi ancak tepsi kurala uygun değil.</p>') +
+                '</div>'
+              : '';
+
+          const detectedHtml =
+            selected.detected_items.length > 0
+              ? '<div class="detail-block separated"><h3 class="detail-heading">Tespit Edilen Parçalar</h3><ul class="detail-list">' +
+                selected.detected_items.map((d) => '<li>' + escapeHtml(d) + '</li>').join('') +
+                '</ul></div>'
+              : '';
+
+          el.historyDetailPane.innerHTML =
+            '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">' +
+            '<div><div class="verdict-title" style="font-size: 18px; color: ' +
+            (selected.status === 'OK' ? '#15803d' : '#b91c1c') +
+            ';">' +
+            (selected.status === 'OK' ? 'OK — TAMAM' : 'NOK — EKSİK VAR') +
+            '</div><div class="verdict-meta">' +
+            escapeHtml(formatDate(selected.analyzedAt)) +
+            ' · ' +
+            (selected.durationMs / 1000).toFixed(1) +
+            ' sn</div></div>' +
+            '<button type="button" id="deleteSingleRecordBtn" class="btn btn-danger-outline" style="padding: 6px 10px; font-size: 12px;">Sil</button>' +
+            '</div>' +
+            thumbHtml +
+            '<div class="detail-block separated"><h3 class="detail-heading">Değerlendirme Özeti</h3><p style="font-size: 14px; color: #1e293b;">' +
+            escapeHtml(selected.summary) +
+            '</p></div>' +
+            missingHtml +
+            detectedHtml +
+            '<div class="detail-block separated"><h3 class="detail-heading">Uygulanan Kural</h3><p style="font-size: 13px; font-weight: 600; color: #0f172a;">' +
+            escapeHtml(selected.ruleName) +
+            '</p><p style="font-size: 12px; color: #475569;">' +
+            escapeHtml(selected.expectedItems) +
+            '</p></div>';
+
+          const delBtn = document.getElementById('deleteSingleRecordBtn');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.history = state.history.filter((h) => h.id !== selected.id);
+              saveHistory();
+              renderAll();
+            });
+          }
+        }
+
+        function renderPresetsList() {
+          el.presetsList.innerHTML = '';
+          state.presets.forEach((preset) => {
+            const row = document.createElement('div');
+            row.className = 'preset-row';
+            row.innerHTML =
+              '<div style="flex: 1;">' +
+              '<div class="preset-name">' +
+              escapeHtml(preset.name) +
+              (preset.isDefault ? '<span class="preset-default-note">· Varsayılan</span>' : '') +
+              '</div>' +
+              '<p class="preset-desc">' +
+              escapeHtml(preset.expectedItems) +
+              '</p></div>' +
+              '<div class="toolbar-actions">' +
+              '<button type="button" class="btn btn-secondary use-preset-btn" style="padding: 7px 12px; font-size: 12px;">İstasyonda Kullan</button>' +
+              (!preset.isDefault
+                ? '<button type="button" class="btn btn-danger-outline del-preset-btn" style="padding: 7px 10px; font-size: 12px;">Sil</button>'
+                : '') +
+              '</div>';
+
+            row.querySelector('.use-preset-btn').addEventListener('click', () => {
+              state.selectedPresetId = preset.id;
+              el.expectedItemsInput.value = preset.expectedItems;
+              state.result = null;
+              state.error = null;
+              renderPresetDropdown();
+              renderStation();
+              setActiveTab('station');
+            });
+
+            const delBtn = row.querySelector('.del-preset-btn');
+            if (delBtn) {
+              delBtn.addEventListener('click', () => {
+                state.presets = state.presets.filter((p) => p.id !== preset.id);
+                if (state.selectedPresetId === preset.id) {
+                  state.selectedPresetId = 'custom';
+                }
+                savePresets();
+                renderPresetDropdown();
+                renderPresetsList();
+              });
+            }
+
+            el.presetsList.appendChild(row);
+          });
+        }
+
+        function renderAll() {
+          renderPresetDropdown();
+          renderStation();
+          if (state.activeTab === 'history') renderHistory();
+          if (state.activeTab === 'presets') renderPresetsList();
+        }
+
+        // CSV Export (Turkish UTF-8 BOM)
+        function escapeCsv(val) {
+          const s = String(val).replace(/\r?\n/g, ' ');
+          return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        function exportCsv() {
+          const rows = getFilteredHistory();
+          if (!rows.length) return;
+          const headers = [
+            'Tarih Saat',
+            'Durum',
+            'Kural Adı',
+            'Dosya Adı',
+            'Dolu Yuva',
+            'Beklenen Yuva',
+            'Özet',
+            'Eksik veya Hatalı Parçalar',
+            'Tespit Edilen Parçalar',
+            'Süre (sn)',
+          ];
+          const dataRows = rows.map((r) => [
+            formatDate(r.analyzedAt),
+            r.status,
+            r.ruleName,
+            r.fileName,
+            r.filled_slots !== null ? String(r.filled_slots) : '',
+            r.expected_slots !== null ? String(r.expected_slots) : '',
+            r.summary,
+            r.missing_items.join(' | '),
+            r.detected_items.join(' | '),
+            (r.durationMs / 1000).toFixed(2),
+          ]);
+          const csv =
+            '\uFEFF' +
+            [headers].concat(dataRows).map((r) => r.map(escapeCsv).join(';')).join('\r\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tepsi-kontrol-raporu-' + new Date().toISOString().slice(0, 10) + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        // Camera Logic
+        function stopCamera() {
+          if (state.cameraStream) {
+            state.cameraStream.getTracks().forEach((t) => t.stop());
+            state.cameraStream = null;
+          }
+          state.cameraReady = false;
+          el.capturePhotoBtn.disabled = true;
+        }
+
+        async function startCamera() {
+          stopCamera();
+          el.cameraErrorBox.classList.add('hidden');
+          el.cameraVideo.classList.remove('hidden');
+          el.cameraGuide.classList.remove('hidden');
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            el.cameraVideo.classList.add('hidden');
+            el.cameraGuide.classList.add('hidden');
+            el.cameraErrorBox.classList.remove('hidden');
+            el.cameraErrorMsg.textContent =
+              'Bu tarayıcı canlı kamera erişimini desteklemiyor. Fotoğraf Seç düğmesini kullanabilirsiniz.';
+            return;
+          }
+
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: state.cameraFacing },
+                width: { ideal: 1600 },
+                height: { ideal: 1200 },
+              },
+              audio: false,
+            });
+            state.cameraStream = stream;
+            el.cameraVideo.srcObject = stream;
+            await el.cameraVideo.play();
+            state.cameraReady = true;
+            el.capturePhotoBtn.disabled = false;
+          } catch {
+            el.cameraVideo.classList.add('hidden');
+            el.cameraGuide.classList.add('hidden');
+            el.cameraErrorBox.classList.remove('hidden');
+            el.cameraErrorMsg.textContent =
+              'Kameraya erişilemedi. Tarayıcı iznini onaylayın veya cihazınızdan fotoğraf yükleyin.';
+          }
+        }
+
+        function openCameraModal() {
+          el.cameraModal.classList.remove('hidden');
+          startCamera();
+        }
+
+        function closeCameraModal() {
+          stopCamera();
+          el.cameraModal.classList.add('hidden');
+        }
+
+        function captureCameraPhoto() {
+          if (!state.cameraReady) return;
+          const v = el.cameraVideo;
+          const w = v.videoWidth || 1280;
+          const h = v.videoHeight || 960;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(v, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          const base64 = dataUrl.split(',')[1] || '';
+          const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          state.loadedImage = {
+            dataUrl,
+            base64,
+            mimeType: 'image/jpeg',
+            fileName: 'kamera-tepsi-' + stamp + '.jpg',
+            width: w,
+            height: h,
+            sizeBytes: Math.round((base64.length * 3) / 4),
+          };
+          state.result = null;
+          state.error = null;
+          closeCameraModal();
+          renderStation();
+        }
+
+        // File handling
+        async function handleSelectedFile(file) {
+          if (!file) return;
+          state.error = null;
+          state.result = null;
+          try {
+            state.loadedImage = await fileToLoadedImage(file);
+          } catch (err) {
+            state.error = err.message || 'Görsel yüklenemedi.';
+          }
+          renderStation();
+        }
+
+        function resetForNextTray() {
+          state.loadedImage = null;
+          state.result = null;
+          state.error = null;
+          renderStation();
+          setActiveTab('station');
+        }
+
+        // Download Standalone HTML button
+        if (IS_LOCAL_FILE) {
+          el.topPrimaryBtn.textContent = 'Yeni Kontrol';
+          el.topPrimaryBtn.addEventListener('click', resetForNextTray);
+        } else {
+          el.topPrimaryBtn.textContent = 'HTML İndir';
+          el.topPrimaryBtn.addEventListener('click', () => {
+            window.location.href = '/api/download-html';
+          });
+        }
+
+        // Bind Events
+        el.brandBtn.addEventListener('click', () => setActiveTab('station'));
+        el.navBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        el.chooseFileBtn.addEventListener('click', () => el.imageInput.click());
+        el.replaceImageBtn.addEventListener('click', () => el.imageInput.click());
+        el.dropzone.addEventListener('click', () => el.imageInput.click());
+        el.dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            el.imageInput.click();
+          }
+        });
+        el.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          el.dropzone.classList.add('dragging');
+        });
+        el.dropzone.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          el.dropzone.classList.remove('dragging');
+        });
+        el.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.dropzone.classList.remove('dragging');
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleSelectedFile(file);
+        });
+        el.imageInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleSelectedFile(file);
+          e.target.value = '';
+        });
+
+        el.clearImageBtn.addEventListener('click', () => {
+          state.loadedImage = null;
+          state.result = null;
+          state.error = null;
+          renderStation();
+        });
+
+        el.openCameraBtn.addEventListener('click', openCameraModal);
+        el.dropzoneCameraBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCameraModal();
+        });
+        el.closeCameraBtn.addEventListener('click', closeCameraModal);
+        el.cancelCameraBtn.addEventListener('click', closeCameraModal);
+        el.retryCameraBtn.addEventListener('click', startCamera);
+        el.switchCameraBtn.addEventListener('click', () => {
+          state.cameraFacing = state.cameraFacing === 'environment' ? 'user' : 'environment';
+          startCamera();
+        });
+        el.capturePhotoBtn.addEventListener('click', captureCameraPhoto);
+
+        el.zoomBtn.addEventListener('click', () => {
+          if (!state.loadedImage) return;
+          el.zoomImg.src = state.loadedImage.dataUrl;
+          el.zoomModal.classList.remove('hidden');
+        });
+        el.closeZoomBtn.addEventListener('click', () => el.zoomModal.classList.add('hidden'));
+        el.zoomModal.addEventListener('click', () => el.zoomModal.classList.add('hidden'));
+        el.zoomCard.addEventListener('click', (e) => e.stopPropagation());
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeCameraModal();
+            el.zoomModal.classList.add('hidden');
+          }
+        });
+
+        // API key persistence
+        function syncApiKeyStorage() {
+          const val = el.apiKeyInput.value.trim();
+          el.clearKeyBtn.classList.toggle('hidden', !val);
+          try {
+            if (el.rememberKeyCheck.checked && val) {
+              localStorage.setItem(API_KEY_STORAGE, val);
+            } else {
+              localStorage.removeItem(API_KEY_STORAGE);
+            }
+          } catch {
+            // Ignore
+          }
+        }
+
+        el.apiKeyInput.addEventListener('input', syncApiKeyStorage);
+        el.rememberKeyCheck.addEventListener('change', syncApiKeyStorage);
+        el.clearKeyBtn.addEventListener('click', () => {
+          el.apiKeyInput.value = '';
+          el.rememberKeyCheck.checked = false;
+          syncApiKeyStorage();
+        });
+        el.toggleKeyVisibilityBtn.addEventListener('click', () => {
+          el.apiKeyInput.type = el.apiKeyInput.type === 'password' ? 'text' : 'password';
+        });
+
+        // Presets & Expected items
+        el.presetSelect.addEventListener('change', () => {
+          const id = el.presetSelect.value;
+          state.selectedPresetId = id;
+          if (id !== 'custom') {
+            const found = state.presets.find((p) => p.id === id);
+            if (found) el.expectedItemsInput.value = found.expectedItems;
+          }
+        });
+
+        el.expectedItemsInput.addEventListener('input', () => {
+          state.selectedPresetId = 'custom';
+          el.presetSelect.value = 'custom';
+        });
+
+        el.toggleQuickSaveBtn.addEventListener('click', () => {
+          el.quickSaveBar.classList.toggle('hidden');
+          if (!el.quickSaveBar.classList.contains('hidden')) {
+            el.quickSaveNameInput.focus();
+          }
+        });
+
+        el.saveQuickPresetBtn.addEventListener('click', () => {
+          const name = el.quickSaveNameInput.value.trim();
+          const rule = el.expectedItemsInput.value.trim();
+          if (!name || !rule) return;
+          const item = { id: 'preset-' + Date.now(), name, expectedItems: rule };
+          state.presets.unshift(item);
+          state.selectedPresetId = item.id;
+          savePresets();
+          el.quickSaveNameInput.value = '';
+          el.quickSaveBar.classList.add('hidden');
+          renderPresetDropdown();
+        });
+
+        el.analyzeBtn.addEventListener('click', analyzeTray);
+        el.retryBtn.addEventListener('click', analyzeTray);
+        el.nextTrayBtn.addEventListener('click', resetForNextTray);
+
+        // History Events
+        el.startFirstBtn.addEventListener('click', () => setActiveTab('station'));
+        el.exportCsvBtn.addEventListener('click', exportCsv);
+        el.clearHistoryBtn.addEventListener('click', () => {
+          el.clearHistoryBtn.classList.add('hidden');
+          el.clearConfirmGroup.classList.remove('hidden');
+        });
+        el.cancelClearHistoryBtn.addEventListener('click', () => {
+          el.clearConfirmGroup.classList.add('hidden');
+          el.clearHistoryBtn.classList.remove('hidden');
+        });
+        el.confirmClearHistoryBtn.addEventListener('click', () => {
+          state.history = [];
+          state.selectedHistoryId = null;
+          saveHistory();
+          el.clearConfirmGroup.classList.add('hidden');
+          el.clearHistoryBtn.classList.remove('hidden');
+          renderAll();
+        });
+
+        el.historyFilterGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.historyFilter = btn.dataset.filter;
+          renderHistory();
+        });
+
+        el.historySearchInput.addEventListener('input', () => {
+          state.historySearch = el.historySearchInput.value;
+          renderHistory();
+        });
+
+        // Presets Page Form
+        el.presetForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = el.newPresetName.value.trim();
+          const rule = el.newPresetRule.value.trim();
+          if (!name || !rule) {
+            el.presetFormError.textContent = 'Lütfen şablon adı ve beklenen parça kuralını eksiksiz doldurun.';
+            el.presetFormError.classList.remove('hidden');
+            return;
+          }
+          el.presetFormError.classList.add('hidden');
+          const item = { id: 'preset-' + Date.now(), name, expectedItems: rule };
+          state.presets.unshift(item);
+          savePresets();
+          el.newPresetName.value = '';
+          el.newPresetRule.value = '';
+          renderPresetDropdown();
+          renderPresetsList();
+        });
+
+        // Initial Boot
+        initSavedApiKey();
+        renderPresetDropdown();
+        if (state.presets[0]) {
+          el.expectedItemsInput.value = state.presets[0].expectedItems;
+        }
+        renderSamples();
+        renderStation();
+      })();
+    </script>
+  </body>
+</html>
